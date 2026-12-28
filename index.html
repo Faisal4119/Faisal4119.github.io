@@ -118,8 +118,10 @@
             Outside work I build across the ML stack: a YOLO11 skin-lesion
             classifier trained on 29.6k images, BukhariRAG for Bangla hadith
             search, a RAG chatbot on LangChain, LangGraph and Chroma, and
-            assistants running Llama 3.2 locally through Ollama. I care about
-            evaluating a system honestly, not only demoing it.
+            assistants running Llama 3.2 locally through Ollama. My paper
+            comparing Vision Transformers for skin disease screening is
+            submitted to SATC 2027. I care about evaluating a system honestly,
+            not only demoing it.
           </p>
         </div>
         <dl class="facts">
@@ -226,6 +228,18 @@
             <li><strong>Automated Connection System.</strong> An LLM-assisted pipeline that picks parts from the internal database, works out how they connect, and returns consistent JSON specs for downstream tools.</li>
           </ul>
         </div>
+      </div>
+
+      <h3 class="sub-title">Research</h3>
+      <div class="role-text research">
+        <h3>Trustworthy AI for Skin Disease Screening <span class="role-date mono">Submitted to SATC 2027</span></h3>
+        <p>A leakage-controlled comparison of pretrained Vision Transformers and a YOLO baseline for 17-class skin disease classification. First author.</p>
+        <ul class="role-work">
+          <li><strong>Leakage-controlled benchmark.</strong> Combined DermNet, Fitzpatrick17k, PAD-UFES-20 and SCIN, removed near-identical images across sources with perceptual hashing, and split by patient, case and duplicate cluster so the test set holds only unseen images.</li>
+          <li><strong>Five ViTs, one recipe.</strong> Fine-tuned ViT-5, DINOv3, SigLIP 2, EVA-02 and DINOv2 against a YOLO26x baseline with one shared training and evaluation pipeline on Kaggle GPUs.</li>
+          <li><strong>Results.</strong> DINOv2 led with macro-F1 0.752 (95% CI 0.736–0.765) and macro ROC-AUC 0.962, statistically tied with EVA-02; YOLO26x trailed by about ten points. Accuracy gaps across skin types stayed under five points, while self-taken SCIN photos stayed hardest for every model.</li>
+        </ul>
+        <a class="research-link mono" href="https://github.com/Faisal4119/skinvit" target="_blank" rel="noopener">Code on GitHub →</a>
       </div>
 
       <h3 class="sub-title">Education</h3>

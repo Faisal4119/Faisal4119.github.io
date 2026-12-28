@@ -769,6 +769,15 @@ main, .nav-wrap, .footer { position: relative; z-index: 1; }
   font-weight: 300;
   color: var(--heading);
 }
+.research { max-width: 62ch; }
+.research-link {
+  display: inline-block;
+  margin-top: 22px;
+  font-size: 0.85rem;
+  color: var(--amber);
+  text-decoration: none;
+}
+.research-link:hover { text-decoration: underline; }
 .edu { max-width: 720px; }
 .edu div { grid-template-columns: 120px 1fr; }
 .edu dt { font-size: 0.8rem; }
