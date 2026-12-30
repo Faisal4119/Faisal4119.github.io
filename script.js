@@ -358,3 +358,91 @@ if (reduceMotion) {
 } else {
   requestAnimationFrame(frame);
 }
+
+// ===== Chat: answers come from the Cloudflare Worker, which holds the Gemini key =====
+const CHAT_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://localhost:8787/chat"
+  : "https://faisal-portfolio-chat.YOUR-SUBDOMAIN.workers.dev/chat"; // set after `wrangler deploy`
+
+const chatToggle = document.querySelector(".chat-toggle");
+const chatPanel = document.querySelector(".chat-panel");
+const chatClose = document.querySelector(".chat-close");
+const chatLog = document.querySelector(".chat-log");
+const chatForm = document.querySelector(".chat-form");
+const chatInput = document.querySelector("#chat-input");
+const chatSend = chatForm.querySelector("button");
+const chatSuggest = document.querySelector(".chat-suggest");
+const chatHistory = [];
+
+// Until the Worker is deployed and CHAT_URL is filled in, keep the chat off the live site
+if (CHAT_URL.includes("YOUR-SUBDOMAIN")) chatToggle.hidden = true;
+
+const setChatOpen = (open) => {
+  chatPanel.hidden = !open;
+  chatToggle.setAttribute("aria-expanded", String(open));
+  (open ? chatInput : chatToggle).focus();
+};
+chatToggle.addEventListener("click", () => setChatOpen(true));
+chatClose.addEventListener("click", () => setChatOpen(false));
+chatPanel.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setChatOpen(false);
+});
+
+// Builds a message from text nodes so model output can never inject HTML
+const LINK_RE = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+|\+880[\d\s-]{10,13}\d)/g;
+const addMessage = (text, who) => {
+  const p = document.createElement("p");
+  p.className = `msg msg-${who}`;
+  text.split(LINK_RE).forEach((part, i) => {
+    if (i % 2 === 0) return part && p.append(part);
+    const a = document.createElement("a");
+    if (part.includes("@")) a.href = `mailto:${part}`;
+    else if (part.startsWith("+")) a.href = `tel:${part.replace(/[\s-]/g, "")}`;
+    else { a.href = part; a.target = "_blank"; a.rel = "noopener"; }
+    a.textContent = part;
+    p.append(a);
+  });
+  chatLog.append(p);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return p;
+};
+
+const askChat = async (question) => {
+  chatSuggest.hidden = true;
+  addMessage(question, "user");
+  chatHistory.push({ role: "user", text: question });
+  chatSend.disabled = true;
+  const typing = addMessage("···", "bot");
+  typing.classList.add("msg-typing");
+  try {
+    const res = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chatHistory }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.reply) throw new Error(data.error || res.status);
+    typing.remove();
+    addMessage(data.reply, "bot");
+    chatHistory.push({ role: "assistant", text: data.reply });
+  } catch (err) {
+    console.error("Chat failed:", err);
+    typing.remove();
+    chatHistory.pop();
+    addMessage("Sorry, I can't answer right now. You can reach Faisal directly at zihanfaisal@gmail.com or +880 1303-367431.", "bot");
+  } finally {
+    chatSend.disabled = false;
+    chatInput.focus();
+  }
+};
+
+chatForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = chatInput.value.trim();
+  if (!q || chatSend.disabled) return;
+  chatInput.value = "";
+  askChat(q);
+});
+chatSuggest.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON" && !chatSend.disabled) askChat(e.target.textContent);
+});
