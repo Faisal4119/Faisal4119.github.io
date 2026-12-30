@@ -362,7 +362,7 @@ if (reduceMotion) {
 // ===== Chat: answers come from the Cloudflare Worker, which holds the Gemini key =====
 const CHAT_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
   ? "http://localhost:8787/chat"
-  : "https://faisal-portfolio-chat.YOUR-SUBDOMAIN.workers.dev/chat"; // set after `wrangler deploy`
+  : "https://faisal-portfolio-chat.faisal-portfolio-chat.workers.dev/chat";
 
 const chatToggle = document.querySelector(".chat-toggle");
 const chatPanel = document.querySelector(".chat-panel");
@@ -374,8 +374,6 @@ const chatSend = chatForm.querySelector("button");
 const chatSuggest = document.querySelector(".chat-suggest");
 const chatHistory = [];
 
-// Until the Worker is deployed and CHAT_URL is filled in, keep the chat off the live site
-if (CHAT_URL.includes("YOUR-SUBDOMAIN")) chatToggle.hidden = true;
 
 const setChatOpen = (open) => {
   chatPanel.hidden = !open;
